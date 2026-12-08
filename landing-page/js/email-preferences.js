@@ -1,7 +1,16 @@
 
 // Function to apply basic styles to the page
 let uid = "";
-const ENDPOINT = "https://us-central1-hey-addy-chatgpt.cloudfunctions.net/api";
+let token = "";
+// The dev API only when the page URL has ?env=dev, as consent-form.js does.
+const ENDPOINT = new URLSearchParams(window.location.search).get("env") === "dev"
+    ? "https://us-central1-addy-ai-dev.cloudfunctions.net/api"
+    : "https://us-central1-hey-addy-chatgpt.cloudfunctions.net/api";
+const LINK_NOT_VALID_MESSAGE = `
+    <p>This link can't open your email preferences. Use the Unsubscribe link in your most recent
+    email from Addy AI, or write to <a href="mailto:info@addy-ai.com">info@addy-ai.com</a> and we'll
+    unsubscribe you.</p>
+`;
 
 function applyBasicStyles() {
     const style = document.createElement('style');
@@ -118,7 +127,6 @@ function renderUnsubscribePage(emailPreferences, emailKinds) {
     saveButton.textContent = 'Save preferences';
     // Event listener to print out emailPreferences when Save is clicked
     saveButton.addEventListener('click', async function () {
-        console.log(emailPreferences);
         // Call updateEmailPreferences to update email preferences
         // Change button text to Saving while request is being processed
         const previousButtonText = saveButton.textContent;
@@ -143,10 +151,11 @@ function renderUnsubscribePage(emailPreferences, emailKinds) {
 
 async function getUsersEmailPreferences(uid) {
     // Fetch request to endpoint
-    return await fetch(`${ENDPOINT}/user/email-preferences?uid=${uid}`)
+    const query = new URLSearchParams({ uid: uid, token: token });
+    return await fetch(`${ENDPOINT}/user/email-preferences?${query}`)
         .then(response => response.json())
         .then(data => {
-            return data;
+            return data && data.success ? data : false;
         })
         .catch(error => {
             console.log('Error:', error);
@@ -163,6 +172,7 @@ async function updateEmailPreferences(uid, emailPreferences) {
         },
         body: JSON.stringify({
             uid: uid,
+            token: token,
             updatedPreferences: emailPreferences,
         }),
     })
@@ -178,7 +188,7 @@ async function updateEmailPreferences(uid, emailPreferences) {
         })
         .catch(error => {
             console.log('Error:', error);
-            alert(data.message || 'Sorry something went wrong. Please try again');
+            alert('Sorry something went wrong. Please try again');
             return false;
         });
 }
@@ -191,11 +201,10 @@ window.onload = async function () {
     }
     // Get uid from URL params
     const urlParams = new URLSearchParams(window.location.search);
-    uid = urlParams.get('uid')
-    if (!uid) {
-        unsubscribeParent.innerHTML = `
-            <p>No user provided to find email preferences for</p>
-        `
+    uid = urlParams.get('uid') || "";
+    token = urlParams.get('token') || "";
+    if (!uid || !token) {
+        unsubscribeParent.innerHTML = LINK_NOT_VALID_MESSAGE;
         return;
     }
     // UID exists
@@ -204,8 +213,7 @@ window.onload = async function () {
     // Get user's email preferences
     const emailPreferences = await getUsersEmailPreferences(uid);
     if (!emailPreferences) {
-        // Handle error
-        console.log('Error fetching email preferences');
+        unsubscribeParent.innerHTML = LINK_NOT_VALID_MESSAGE;
         return;
     }
 
