@@ -54,3 +54,9 @@ the browser console and network tab. After merging, confirm the live page picks 
   input, and never log it to the console.
 - `lenders-list.js` is a large generated data array (~20k lines); edit it with a script,
   not by hand.
+
+## Workspace
+
+Work on this repo only from inside addy-workspace (`addy-workspace/javascript/cdn-scripts`), where the
+team rules load. Opened anywhere else, `.claude/hooks/require-workspace.sh` blocks edits,
+commits and pushes: clone addy-workspace and run its `scripts/setup.sh` instead.
