@@ -27,7 +27,7 @@
             if (envParam === 'dev') {
                 return 'https://us-central1-addy-ai-dev.cloudfunctions.net/api';
             }
-            return 'https://us-central1-hey-addy-chatgpt.cloudfunctions.net/api';
+            return 'https://api.addy.com/edge/fn/api';
         };
 
     const API_ENDPOINT = getApiEndpoint();

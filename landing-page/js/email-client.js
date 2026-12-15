@@ -11,7 +11,7 @@ window.addEventListener("load", function () {
 /**
  * Request Access Procedure
  */
-const ENDPOINT = "https://us-central1-hey-addy-chatgpt.cloudfunctions.net/api";
+const ENDPOINT = "https://api.addy.com/edge/fn/api";
 let popUpShown = false;
 
 function updateStylesForButtomRequestAccessView(input, button) {

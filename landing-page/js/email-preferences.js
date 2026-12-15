@@ -5,7 +5,7 @@ let token = "";
 // The dev API only when the page URL has ?env=dev, as consent-form.js does.
 const ENDPOINT = new URLSearchParams(window.location.search).get("env") === "dev"
     ? "https://us-central1-addy-ai-dev.cloudfunctions.net/api"
-    : "https://us-central1-hey-addy-chatgpt.cloudfunctions.net/api";
+    : "https://api.addy.com/edge/fn/api";
 const LINK_NOT_VALID_MESSAGE = `
     <p>This link can't open your email preferences. Use the Unsubscribe link in your most recent
     email from Addy AI, or write to <a href="mailto:info@addy-ai.com">info@addy-ai.com</a> and we'll
