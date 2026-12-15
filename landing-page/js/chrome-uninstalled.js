@@ -1,5 +1,5 @@
 let uid = null;
-const ENDPOINT = "https://us-central1-hey-addy-chatgpt.cloudfunctions.net/api";
+const ENDPOINT = "https://api.addy.com/edge/fn/api";
 
 function createFeedbackForm() {
     // Style block
