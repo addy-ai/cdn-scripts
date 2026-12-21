@@ -4,7 +4,7 @@ let uid = "";
 let token = "";
 // The dev API only when the page URL has ?env=dev, as consent-form.js does.
 const ENDPOINT = new URLSearchParams(window.location.search).get("env") === "dev"
-    ? "https://us-central1-addy-ai-dev.cloudfunctions.net/api"
+    ? "https://internal-api-staging.addy.so/edge/fn/api"
     : "https://api.addy.com/edge/fn/api";
 const LINK_NOT_VALID_MESSAGE = `
     <p>This link can't open your email preferences. Use the Unsubscribe link in your most recent

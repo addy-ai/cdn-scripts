@@ -25,7 +25,7 @@
     const getApiEndpoint = () => {
             // Use dev API only when URL contains ?env=dev
             if (envParam === 'dev') {
-                return 'https://us-central1-addy-ai-dev.cloudfunctions.net/api';
+                return 'https://internal-api-staging.addy.so/edge/fn/api';
             }
             return 'https://api.addy.com/edge/fn/api';
         };
