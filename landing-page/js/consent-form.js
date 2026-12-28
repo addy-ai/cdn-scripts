@@ -480,10 +480,10 @@
         // After insertion, grab references
         const globalConsentRadios = form.querySelectorAll('input[name="globalConsent"]');
         const individualConsentSection = document.getElementById('individualConsent');
-        const individualConsentLabel = individualConsentSection.querySelector('label');
         const individualConsentRadios = individualConsentSection.querySelectorAll('input[type="radio"]');
         const preferredGroup = document.getElementById('preferredGroup');
         const preferredSelect = document.getElementById('preferredContact');
+        const phoneInput = document.getElementById('phone');
 
         /* ---------- Initialize toggle switches to match theme ---------- */
         (function initToggles() {
@@ -599,8 +599,24 @@
             });
         }
 
+        function hasChosenChannel() {
+            return ['globalConsent', 'callConsent', 'textConsent', 'emailConsent']
+                .some(name => form.querySelector(`input[name="${name}"][value="yes"]`).checked);
+        }
+
+        // With every permission off the form withdraws consent, which needs only the name and email.
+        function updateRequiredFields() {
+            const isRequired = hasChosenChannel();
+            [phoneInput, checkbox, preferredSelect].forEach(field => {
+                field.required = isRequired;
+                if (!isRequired) {
+                    clearError(field);
+                }
+            });
+        }
+
         function updateUI() {
-            clearError(individualConsentLabel);
+            updateRequiredFields();
             const globalYes = form.querySelector('input[name="globalConsent"]:checked').value === 'yes';
             if (globalYes) {
                 individualConsentSection.style.display = 'none';
@@ -657,6 +673,11 @@
 
         function validateField(field) {
             const value = field.value.trim();
+
+            if (field === phoneInput && !value && !hasChosenChannel()) {
+                clearError(field);
+                return true;
+            }
             
             if (!validateRequired(value)) {
                 showError(field, 'This field is required');
@@ -691,6 +712,10 @@
                 }
             });
 
+            if (!hasChosenChannel()) {
+                return isValid;
+            }
+
             // Validate acknowledgment checkbox
             if (!checkbox.checked) {
                 showError(checkbox, 'You must agree to the terms and conditions');
@@ -699,27 +724,11 @@
                 clearError(checkbox);
             }
 
-            // Consent logic
-            const globalYes = form.querySelector('input[name="globalConsent"]:checked').value === 'yes';
-
-            if (globalYes) {
-                if (!preferredSelect.value) {
-                    showError(preferredSelect, 'Please select a preferred contact method');
-                    isValid = false;
-                } else {
-                    clearError(preferredSelect);
-                }
+            if (!preferredSelect.value) {
+                showError(preferredSelect, 'Please select a preferred contact method');
+                isValid = false;
             } else {
-                const anyIndividualYes = ['callConsent','textConsent','emailConsent']
-                    .some(name => form.querySelector(`input[name="${name}"][value="yes"]`).checked);
-                if (!anyIndividualYes) {
-                    showError(individualConsentLabel, 'Please consent to at least one contact method');
-                    isValid = false;
-                }
-                if (!preferredSelect.value) {
-                    showError(preferredSelect, 'Please select a preferred contact method');
-                    isValid = false;
-                }
+                clearError(preferredSelect);
             }
 
             return isValid;
@@ -731,6 +740,8 @@
             
             const globalYes = form.querySelector('input[name="globalConsent"]:checked').value === 'yes';
             
+            const isWithdrawal = !hasChosenChannel();
+
             // Collect form data - Updated to match backend expectations
             const formData = {
                 contactId: contactId,            // From URL
@@ -768,7 +779,7 @@
                 successContainer.innerHTML = `
                     <div class="success-card">
                         <div class="success-icon">✓</div>
-                        <h3 class="success-title">Consent Submitted Successfully!</h3>
+                        <h3 class="success-title">${isWithdrawal ? 'Consent Withdrawn' : 'Consent Submitted Successfully!'}</h3>
                         <p class="success-message" data-field="message"></p>
                         <div class="success-details">
                             <div class="detail-row">
@@ -798,16 +809,18 @@
                     </div>
                 `;
                 const successValues = {
-                    message: `Thank you ${formData.firstName}! Your consent preferences have been recorded.`,
+                    message: isWithdrawal
+                        ? `Thank you ${formData.firstName}! We do not have your consent to contact you by call, text or email.`
+                        : `Thank you ${formData.firstName}! Your consent preferences have been recorded.`,
                     name: `${formData.firstName} ${formData.lastName || ''}`,
                     email: formData.email,
                     phone: formData.phone,
-                    preferredContact: formData.preferredContact.charAt(0).toUpperCase() + formData.preferredContact.slice(1),
+                    preferredContact: formData.preferredContact.charAt(0).toUpperCase() + formData.preferredContact.slice(1) || 'None',
                     methods: [
                         formData.callConsent ? 'Call' : null,
                         formData.textConsent ? 'Text' : null,
                         formData.emailConsent ? 'Email' : null
-                    ].filter(Boolean).join(', ')
+                    ].filter(Boolean).join(', ') || 'None'
                 };
                 Object.entries(successValues).forEach(([field, value]) => {
                     successContainer.querySelector(`[data-field="${field}"]`).textContent = value;
