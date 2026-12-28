@@ -20,6 +20,8 @@
         const contactId = rawContactId.split(/[?&#\s]/)[0] || null;
         const rawOrgId = urlParams.get('orgId') || '';
         const orgId = rawOrgId.split(/[?&#\s]/)[0] || null;
+        // The emailed link carries its signed token after the #, which never reaches the page's server.
+        const linkToken = new URLSearchParams(window.location.hash.slice(1)).get('token') || '';
 
     // Dynamic API endpoint configuration based on environment
     const getApiEndpoint = () => {
@@ -58,7 +60,8 @@
         try {
             // Without orgId the API scans every organization for the contact, which is slow.
             const orgParam = orgId ? `&orgId=${encodeURIComponent(orgId)}` : '';
-            const response = await fetch(`${API_ENDPOINT}/user/contact-info?contactId=${contactId}${orgParam}`);
+            const tokenParam = linkToken ? `&token=${encodeURIComponent(linkToken)}` : '';
+            const response = await fetch(`${API_ENDPOINT}/user/contact-info?contactId=${contactId}${orgParam}${tokenParam}`);
             
             if (!response.ok) {
                 console.log('Contact not found or error loading contact info');
@@ -746,6 +749,7 @@
             const formData = {
                 contactId: contactId,            // From URL
                 organizationId: orgId,           // From URL
+                token: linkToken || undefined,   // From URL
                 firstName: document.getElementById('firstName').value.trim(),
                 lastName: document.getElementById('lastName').value.trim(),
                 email: document.getElementById('email').value.trim(),
