@@ -383,8 +383,8 @@
             <div class="form-group">
                 <label>Do we have consent to contact you via Call, Text or Email? *</label>
                 <div class="inline-radio">
-                    <label><input type="radio" name="globalConsent" value="yes" checked> Yes</label>
-                    <label><input type="radio" name="globalConsent" value="no"> No</label>
+                    <label><input type="radio" name="globalConsent" value="yes"> Yes</label>
+                    <label><input type="radio" name="globalConsent" value="no" checked> No</label>
                 </div>
             </div>
 
@@ -481,6 +481,7 @@
         // After insertion, grab references
         const globalConsentRadios = form.querySelectorAll('input[name="globalConsent"]');
         const individualConsentSection = document.getElementById('individualConsent');
+        const individualConsentLabel = individualConsentSection.querySelector('label');
         const individualConsentRadios = individualConsentSection.querySelectorAll('input[type="radio"]');
         const preferredGroup = document.getElementById('preferredGroup');
         const preferredSelect = document.getElementById('preferredContact');
@@ -600,6 +601,7 @@
         }
 
         function updateUI() {
+            clearError(individualConsentLabel);
             const globalYes = form.querySelector('input[name="globalConsent"]:checked').value === 'yes';
             if (globalYes) {
                 individualConsentSection.style.display = 'none';
@@ -712,7 +714,7 @@
                 const anyIndividualYes = ['callConsent','textConsent','emailConsent']
                     .some(name => form.querySelector(`input[name="${name}"][value="yes"]`).checked);
                 if (!anyIndividualYes) {
-                    showError(individualConsentSection, 'Please consent to at least one contact method');
+                    showError(individualConsentLabel, 'Please consent to at least one contact method');
                     isValid = false;
                 }
                 if (!preferredSelect.value) {
