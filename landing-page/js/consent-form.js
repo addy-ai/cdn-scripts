@@ -182,26 +182,22 @@
                     </h2>
                     <div class="form-group">
                         <label for="firstName">First Name *</label>
-                        <input type="text" id="firstName" name="firstName" required 
-                               value="${contactInfo?.firstName || ''}">
+                        <input type="text" id="firstName" name="firstName" required>
                     </div>
                     
                     <div class="form-group">
                         <label for="lastName">Last Name</label>
-                        <input type="text" id="lastName" name="lastName"
-                               value="${contactInfo?.lastName || ''}">
+                        <input type="text" id="lastName" name="lastName">
                     </div>
                     
                     <div class="form-group">
                         <label for="email">Email *</label>
-                        <input type="email" id="email" name="email" required
-                               value="${contactInfo?.email || ''}">
+                        <input type="email" id="email" name="email" required>
                     </div>
                     
                     <div class="form-group">
                         <label for="phone">Phone Number *</label>
-                        <input type="tel" id="phone" name="phone" required
-                               value="${contactInfo?.phone || ''}">
+                        <input type="tel" id="phone" name="phone" required>
                     </div>
                     
                     <div class="form-group checkbox-group">
@@ -371,6 +367,9 @@
 
         // Inject form
         formContainer.innerHTML = formHTML;
+        ['firstName', 'lastName', 'email', 'phone'].forEach((field) => {
+            document.getElementById(field).value = contactInfo?.[field] || '';
+        });
 
         // Add event listeners
         const form = document.getElementById('addy-consent-form');
@@ -770,31 +769,27 @@
                     <div class="success-card">
                         <div class="success-icon">✓</div>
                         <h3 class="success-title">Consent Submitted Successfully!</h3>
-                        <p class="success-message">Thank you ${formData.firstName}! Your consent preferences have been recorded.</p>
+                        <p class="success-message" data-field="message"></p>
                         <div class="success-details">
                             <div class="detail-row">
                                 <span class="detail-label">Name:</span>
-                                <span class="detail-value">${formData.firstName} ${formData.lastName || ''}</span>
+                                <span class="detail-value" data-field="name"></span>
                             </div>
                             <div class="detail-row">
                                 <span class="detail-label">Email:</span>
-                                <span class="detail-value">${formData.email}</span>
+                                <span class="detail-value" data-field="email"></span>
                             </div>
                             <div class="detail-row">
                                 <span class="detail-label">Phone:</span>
-                                <span class="detail-value">${formData.phone}</span>
+                                <span class="detail-value" data-field="phone"></span>
                             </div>
                             <div class="detail-row">
                                 <span class="detail-label">Preferred Contact:</span>
-                                <span class="detail-value">${formData.preferredContact.charAt(0).toUpperCase() + formData.preferredContact.slice(1)}</span>
+                                <span class="detail-value" data-field="preferredContact"></span>
                             </div>
                             <div class="detail-row">
                                 <span class="detail-label">Consented Methods:</span>
-                                <span class="detail-value">${[
-                                    formData.callConsent ? 'Call' : null,
-                                    formData.textConsent ? 'Text' : null,
-                                    formData.emailConsent ? 'Email' : null
-                                ].filter(Boolean).join(', ')}</span>
+                                <span class="detail-value" data-field="methods"></span>
                             </div>
                         </div>
                         <div class="success-actions">
@@ -802,6 +797,21 @@
                         </div>
                     </div>
                 `;
+                const successValues = {
+                    message: `Thank you ${formData.firstName}! Your consent preferences have been recorded.`,
+                    name: `${formData.firstName} ${formData.lastName || ''}`,
+                    email: formData.email,
+                    phone: formData.phone,
+                    preferredContact: formData.preferredContact.charAt(0).toUpperCase() + formData.preferredContact.slice(1),
+                    methods: [
+                        formData.callConsent ? 'Call' : null,
+                        formData.textConsent ? 'Text' : null,
+                        formData.emailConsent ? 'Email' : null
+                    ].filter(Boolean).join(', ')
+                };
+                Object.entries(successValues).forEach(([field, value]) => {
+                    successContainer.querySelector(`[data-field="${field}"]`).textContent = value;
+                });
 
                 // Add success styles if not already present
                 if (!document.querySelector('#success-styles')) {
